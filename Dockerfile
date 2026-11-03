@@ -58,7 +58,7 @@ ENV PATH="/home/${USER}/.opencode/bin:/home/${USER}/.local/bin:${PATH}"
 RUN npm i -g typescript typescript-language-server
 RUN curl -fsSL https://chatgpt.com/codex/install.sh | sh
 RUN curl -fsSL https://claude.ai/install.sh | bash
-RUN curl -fsSL https://opencode.ai/install | bash
+RUN curl -fsSL https://opencode.ai/v2/install | bash
 RUN cd "/home/${USER}/dotfiles/" \
   && git submodule update --init \
   && bash linker.sh
