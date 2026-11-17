@@ -2,7 +2,8 @@
     name = daimatz
     email = dai@daimatz.net
 [push]
-    default = tracking
+	default = simple
+	autoSetupRemote = true
 [pull]
     rebase = true
 [color]
@@ -56,3 +57,5 @@
     pager = "if [ `which diff-highlight &> /dev/null` ]; then diff-highlight | less; else less; fi"
 [ghq]
     root = ~/src
+[branch]
+	autoSetupMerge = simple
