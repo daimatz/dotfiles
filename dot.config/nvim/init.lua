@@ -130,6 +130,18 @@ vim.diagnostic.config({
   severity_sort = true,
 })
 
+-- ===== LSP =====
+-- TypeScript 7 (native) は tsserver.js を持たないので typescript-language-server ではなく tsc 内蔵の LSP を使う。
+-- アタッチ時に tagfunc が vim.lsp.tagfunc になるので <C-]> / <C-t> でタグジャンプできる。
+vim.lsp.config("tsc", {
+  cmd = { "tsc", "--lsp", "--stdio" },
+  filetypes = { "javascript", "javascriptreact", "typescript", "typescriptreact" },
+  root_markers = { "tsconfig.json", "jsconfig.json", "package.json", ".git" },
+})
+if vim.fn.executable("tsc") == 1 then
+  vim.lsp.enable("tsc")
+end
+
 -- ===== ヘルパー =====
 local map = vim.keymap.set
 local opts = { noremap = true, silent = true }
