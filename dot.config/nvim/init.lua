@@ -132,7 +132,8 @@ vim.diagnostic.config({
 
 -- ===== LSP =====
 -- TypeScript 7 (native) は tsserver.js を持たないので typescript-language-server ではなく tsc 内蔵の LSP を使う。
--- アタッチ時に tagfunc が vim.lsp.tagfunc になるので <C-]> / <C-t> でタグジャンプできる。
+-- アタッチ時に tagfunc が vim.lsp.tagfunc になるので <C-]> でタグジャンプできる。
+-- <C-g> にも割り当てる。戻るのは <C-o>（tmux prefix が C-t なので <C-t> は届かない）。
 vim.lsp.config("tsc", {
   cmd = { "tsc", "--lsp", "--stdio" },
   filetypes = { "javascript", "javascriptreact", "typescript", "typescriptreact" },
@@ -141,6 +142,7 @@ vim.lsp.config("tsc", {
 if vim.fn.executable("tsc") == 1 then
   vim.lsp.enable("tsc")
 end
+vim.keymap.set("n", "<C-g>", "<C-]>", { remap = true, silent = true, desc = "tag jump" })
 
 -- ===== ヘルパー =====
 local map = vim.keymap.set
