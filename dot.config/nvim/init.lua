@@ -133,7 +133,7 @@ vim.diagnostic.config({
 -- ===== LSP =====
 -- TypeScript 7 (native) は tsserver.js を持たないので typescript-language-server ではなく tsc 内蔵の LSP を使う。
 -- アタッチ時に tagfunc が vim.lsp.tagfunc になるので <C-]> でタグジャンプできる。
--- <C-g> にも割り当てる。戻るのは <C-o>（tmux prefix が C-t なので <C-t> は届かない）。
+-- <C-g> は定義を新しいタブで開く。戻るときはタブを閉じる。
 vim.lsp.config("tsc", {
   cmd = { "tsc", "--lsp", "--stdio" },
   filetypes = { "javascript", "javascriptreact", "typescript", "typescriptreact" },
@@ -142,7 +142,28 @@ vim.lsp.config("tsc", {
 if vim.fn.executable("tsc") == 1 then
   vim.lsp.enable("tsc")
 end
-vim.keymap.set("n", "<C-g>", "<C-]>", { remap = true, silent = true, desc = "tag jump" })
+vim.keymap.set("n", "<C-g>", function()
+  local has_def = #vim.lsp.get_clients({ bufnr = 0, method = "textDocument/definition" }) > 0
+  if not has_def then
+    -- LSP が無いバッファは従来の tags で新しいタブに開く
+    local ok, err = pcall(vim.cmd, "tab stag " .. vim.fn.expand("<cword>"))
+    if not ok then vim.notify(err, vim.log.levels.ERROR) end
+    return
+  end
+  vim.lsp.buf.definition({
+    on_list = function(o)
+      if #o.items > 1 then
+        vim.fn.setqflist({}, " ", o)
+        vim.cmd("botright copen")
+        return
+      end
+      local item = o.items[1]
+      vim.cmd("tabedit " .. vim.fn.fnameescape(item.filename))
+      vim.api.nvim_win_set_cursor(0, { item.lnum, item.col - 1 })
+      vim.cmd("normal! zz")
+    end,
+  })
+end, { silent = true, desc = "definition in new tab" })
 
 -- ===== ヘルパー =====
 local map = vim.keymap.set
@@ -253,11 +274,11 @@ vim.api.nvim_create_autocmd("BufWritePre", {
   end,
 })
 
--- quickfix / location list では <CR> で項目へジャンプ（グローバルの <CR> → : を打ち消す）
+-- quickfix / location list では <CR> で項目を新しいタブに開く（グローバルの <CR> → : を打ち消す）
 vim.api.nvim_create_autocmd("FileType", {
   pattern = "qf",
   callback = function(ev)
-    vim.keymap.set("n", "<CR>", "<CR>", { buffer = ev.buf, noremap = true, silent = true })
+    vim.keymap.set("n", "<CR>", "<C-w><CR><C-w>T", { buffer = ev.buf, noremap = true, silent = true })
   end,
 })
 
