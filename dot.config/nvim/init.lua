@@ -253,6 +253,14 @@ vim.api.nvim_create_autocmd("BufWritePre", {
   end,
 })
 
+-- quickfix / location list では <CR> で項目へジャンプ（グローバルの <CR> → : を打ち消す）
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = "qf",
+  callback = function(ev)
+    vim.keymap.set("n", "<CR>", "<CR>", { buffer = ev.buf, noremap = true, silent = true })
+  end,
+})
+
 -- markdown 扱い
 vim.api.nvim_create_autocmd({ "BufNewFile", "BufRead" }, {
   pattern = "*.txt",
