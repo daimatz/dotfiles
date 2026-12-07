@@ -280,6 +280,9 @@ vim.api.nvim_create_autocmd("FileType", {
   pattern = "qf",
   callback = function(ev)
     vim.keymap.set("n", "<CR>", "<C-w><CR><C-w>T", { buffer = ev.buf, noremap = true, silent = true })
+    -- 折り返しの表示行ではなく項目単位で移動（グローバルの j → gj を打ち消す）
+    vim.keymap.set("n", "j", "j", { buffer = ev.buf, noremap = true, silent = true })
+    vim.keymap.set("n", "k", "k", { buffer = ev.buf, noremap = true, silent = true })
   end,
 })
 
