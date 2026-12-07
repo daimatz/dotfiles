@@ -133,7 +133,7 @@ vim.diagnostic.config({
 -- ===== LSP =====
 -- TypeScript 7 (native) は tsserver.js を持たないので typescript-language-server ではなく tsc 内蔵の LSP を使う。
 -- アタッチ時に tagfunc が vim.lsp.tagfunc になるので <C-]> でタグジャンプできる。
--- <C-g> は定義を新しいタブで開く。戻るときはタブを閉じる。
+-- <Space>g は定義を新しいタブで開く（戻るときはタブを閉じる）。<Space>G は参照箇所を quickfix に一覧する。
 vim.lsp.config("tsc", {
   cmd = { "tsc", "--lsp", "--stdio" },
   filetypes = { "javascript", "javascriptreact", "typescript", "typescriptreact" },
@@ -142,7 +142,7 @@ vim.lsp.config("tsc", {
 if vim.fn.executable("tsc") == 1 then
   vim.lsp.enable("tsc")
 end
-vim.keymap.set("n", "<C-g>", function()
+vim.keymap.set("n", "<Leader>g", function()
   local has_def = #vim.lsp.get_clients({ bufnr = 0, method = "textDocument/definition" }) > 0
   if not has_def then
     -- LSP が無いバッファは従来の tags で新しいタブに開く
@@ -164,6 +164,7 @@ vim.keymap.set("n", "<C-g>", function()
     end,
   })
 end, { silent = true, desc = "definition in new tab" })
+vim.keymap.set("n", "<Leader>G", vim.lsp.buf.references, { silent = true, desc = "references to quickfix" })
 
 -- ===== ヘルパー =====
 local map = vim.keymap.set
